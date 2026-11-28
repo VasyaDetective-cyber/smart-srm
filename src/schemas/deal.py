@@ -10,7 +10,7 @@ from src.models.models import DealStatus
 
 class DealInputBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=255)
-    amount: Decimal = Field(..., gt=0, le=Decimal("9999999999999.99"))
+    amount: Decimal = Field(..., gt=0, le=Decimal("999999999.99"))
     probability: int = Field(..., ge=0, le=100)
     expected_close_date: date
 
@@ -27,8 +27,8 @@ class DealInputBase(BaseModel):
     @field_validator("expected_close_date")
     @classmethod
     def validate_close_date(cls, value: date) -> date:
-        if value <= date.today():
-            raise ValueError("Expected close date must be in the future")
+        if value < date.today():
+            raise ValueError("Expected close date cannot be in the past")
         return value
 
 
@@ -38,7 +38,7 @@ class DealCreate(DealInputBase):
 
 class DealUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=1, max_length=255)
-    amount: Optional[Decimal] = Field(None, gt=0, le=Decimal("9999999999999.99"))
+    amount: Optional[Decimal] = Field(None, gt=0, le=Decimal("999999999.99"))
     probability: Optional[int] = Field(None, ge=0, le=100)
     expected_close_date: Optional[date] = None
     status: Optional[DealStatus] = None
@@ -67,8 +67,8 @@ class DealUpdate(BaseModel):
     @field_validator("expected_close_date")
     @classmethod
     def validate_close_date(cls, value: Optional[date]) -> Optional[date]:
-        if value is not None and value <= date.today():
-            raise ValueError("Expected close date must be in the future")
+        if value is not None and value < date.today():
+            raise ValueError("Expected close date cannot be in the past")
         return value
 
 

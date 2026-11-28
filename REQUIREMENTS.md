@@ -132,7 +132,7 @@ The MVP database will consist of 5 core tables:
 * **Deal Constraints:**
   - Amount must be > 0
   - Probability must be an integer between 0 and 100
-  - Expected close date must be in the future when deal is created
+  - Expected close date must be today or in the future when deal is created
   - A deal must always be linked to a valid Customer and User (manager)
 
 ### 3.4 Search and Filtering

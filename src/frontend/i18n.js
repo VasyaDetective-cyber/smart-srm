@@ -22,7 +22,7 @@ const messages = {
 }
 
 const supplemental = {
-  uk: { relatedContacts: 'Пов’язані контакти', relatedDeals: 'Пов’язані угоди', viewAll: 'Переглянути все', noRelated: 'Пов’язаних записів ще немає', addRelatedContact: 'Додати контакт', addRelatedDeal: 'Створити угоду', minAmountShort: 'Мін. сума', maxAmountShort: 'Макс. сума', minProbabilityShort: 'Мін. ймовірність', maxProbabilityShort: 'Макс. ймовірність' },
-  en: { relatedContacts: 'Related contacts', relatedDeals: 'Related deals', viewAll: 'View all', noRelated: 'No related records yet', addRelatedContact: 'Add contact', addRelatedDeal: 'Create deal', minAmountShort: 'Min. amount', maxAmountShort: 'Max. amount', minProbabilityShort: 'Min. probability', maxProbabilityShort: 'Max. probability' },
+  uk: { relatedContacts: 'Пов’язані контакти', relatedDeals: 'Пов’язані угоди', viewAll: 'Переглянути все', noRelated: 'Пов’язаних записів ще немає', relatedContactsLoadError: 'Не вдалося завантажити контакти. Оновіть сторінку й спробуйте ще раз.', relatedDealsLoadError: 'Не вдалося завантажити угоди. Оновіть сторінку й спробуйте ще раз.', addRelatedContact: 'Додати контакт', addRelatedDeal: 'Створити угоду', minAmountShort: 'Мін. сума', maxAmountShort: 'Макс. сума', minProbabilityShort: 'Мін. ймовірність', maxProbabilityShort: 'Макс. ймовірність' },
+  en: { relatedContacts: 'Related contacts', relatedDeals: 'Related deals', viewAll: 'View all', noRelated: 'No related records yet', relatedContactsLoadError: 'Contacts could not be loaded. Refresh the page and try again.', relatedDealsLoadError: 'Deals could not be loaded. Refresh the page and try again.', addRelatedContact: 'Add contact', addRelatedDeal: 'Create deal', minAmountShort: 'Min. amount', maxAmountShort: 'Max. amount', minProbabilityShort: 'Min. probability', maxProbabilityShort: 'Max. probability' },
 }
 export const t = key => messages[locale.value]?.[key] || supplemental[locale.value]?.[key] || key

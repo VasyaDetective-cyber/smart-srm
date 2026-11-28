@@ -122,7 +122,7 @@ def update_deal(db: Session, db_deal: Deal, deal_in: DealUpdate, current_user: U
     if "owner_id" in update_data:
         if current_user.role != "Admin":
             raise ValueError("Only Admin can reassign deal owner")
-        owner = db.execute(select(User).where(User.id == update_data["owner_id"], User.deleted_at.is_(None))).scalar_one_or_none()
+        owner = db.execute(select(User).where(User.id == update_data["owner_id"], User.role == "Manager", User.deleted_at.is_(None))).scalar_one_or_none()
         if not owner:
             raise ValueError("Owner not found")
 
