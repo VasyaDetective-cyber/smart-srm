@@ -22,7 +22,7 @@ def get_customers(db: Session, user_id: UUID, is_admin: bool = False, skip: int 
     if search and search.strip():
         term = f"%{search.strip()}%"
         query = query.filter(or_(Customer.name.ilike(term), Customer.industry.ilike(term), Customer.email.ilike(term), Customer.phone.ilike(term)))
-    return query.offset(skip).limit(limit).all()
+    return query.order_by(Customer.created_at.desc(), Customer.id).offset(skip).limit(limit).all()
 
 def create_customer(db: Session, customer: CustomerCreate, owner_id: UUID):
     db_customer = Customer(**customer.model_dump(), owner_id=owner_id)

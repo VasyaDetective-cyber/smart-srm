@@ -7,7 +7,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from src.models.models import Customer, Deal, DealStatus, User
+from src.models.models import Activity, ActivityType, Customer, Deal, DealStatus, User
 from src.schemas.deal import DealCreate, DealUpdate
 
 
@@ -131,15 +131,29 @@ def update_deal(db: Session, db_deal: Deal, deal_in: DealUpdate, current_user: U
         if not customer:
             raise ValueError("Customer not found or access denied")
 
+    status_activity = None
     if "status" in update_data and update_data["status"] != db_deal.status:
         allowed = ALLOWED_STATUS_TRANSITIONS.get(db_deal.status, set())
         if update_data["status"] not in allowed:
             raise ValueError(f"Invalid status transition from {db_deal.status} to {update_data['status']}")
         if update_data["status"] in {DealStatus.won, DealStatus.lost}:
             db_deal.closed_at = datetime.now(timezone.utc)
+        old_status = db_deal.status.value if hasattr(db_deal.status, "value") else str(db_deal.status)
+        new_status = update_data["status"].value if hasattr(update_data["status"], "value") else str(update_data["status"])
+        status_activity = Activity(
+            customer_id=update_data.get("customer_id", db_deal.customer_id),
+            deal_id=db_deal.id,
+            created_by_id=current_user.id,
+            activity_type=ActivityType.note,
+            title=f"Status changed: {old_status} → {new_status}",
+            description=f"{update_data.get('title', db_deal.title)}: {old_status} → {new_status}",
+        )
 
     for field, value in update_data.items():
         setattr(db_deal, field, value)
+
+    if status_activity is not None:
+        db.add(status_activity)
 
     try:
         db.commit()

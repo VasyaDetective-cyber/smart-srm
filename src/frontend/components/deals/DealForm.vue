@@ -4,7 +4,7 @@
       <label class="wide">{{ t('dealTitle') }} <span>*</span><input v-model.trim="form.title" required maxlength="255" /></label>
       <label>{{ t('amount') }} <span>*</span><input v-model="form.amount" type="number" min="0.01" max="999999999.99" step="0.01" required /></label>
       <label>{{ t('probability') }} <span>*</span><input v-model="form.probability" type="number" min="0" max="100" required /><small class="field-hint">0–100%</small></label>
-      <label>{{ t('expectedCloseDate') }} <span>*</span><input v-model="form.expected_close_date" type="date" lang="uk-UA" :min="today" required /></label>
+      <label>{{ t('expectedCloseDate') }} <span>*</span><input v-model="form.expected_close_date" type="date" lang="uk-UA" :min="editing ? undefined : today" required /></label>
       <label>{{ t('dealCustomer') }} <span>*</span><select v-model="form.customer_id" required><option value="" disabled>{{ t('selectCustomer') }}</option><option v-for="customer in customers" :key="customer.id" :value="customer.id">{{ customer.name }}</option></select></label>
       <label v-if="statusOptions.length">{{ t('nextStatus') }}<select v-model="form.status"><option value="">{{ t('changeStatus') }}</option><option v-for="status in statusOptions" :key="status" :value="status">{{ statusLabel(status) }}</option></select></label>
     </div>
