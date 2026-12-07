@@ -20,7 +20,7 @@ import Icon from '../components/Icon.vue'
 import { formatDate } from '../date'
 const route=useRoute(),customers=ref([]),loading=ref(true),error=ref(''),search=ref(''),modal=ref(null),selected=ref(null),deleteTarget=ref(null),saving=ref(false),formError=ref(''),page=ref(1),hasMore=ref(false); let searchTimer
 const displayedCustomers=computed(()=>customers.value.slice(0,20)); let requestId=0
-async function load(showLoading=true){const currentRequest=++requestId;if(showLoading)loading.value=true;error.value='';try{const result=await customerService.list(search.value,(page.value-1)*20,21);if(currentRequest!==requestId)return;customers.value=result;hasMore.value=result.length>20}catch(e){if(currentRequest===requestId)error.value=e.message}finally{if(currentRequest===requestId)loading.value=false}}
+async function load(showLoading=true){const currentRequest=++requestId;if(showLoading)loading.value=true;error.value='';try{const result=await customerService.list(search.value,(page.value-1)*20,21);if(currentRequest!==requestId)return;if(page.value>1&&result.length===0){page.value-=1;return load(showLoading)}customers.value=result;hasMore.value=result.length>20}catch(e){if(currentRequest===requestId)error.value=e.message}finally{if(currentRequest===requestId)loading.value=false}}
 function goPage(nextPage){page.value=nextPage;load()}
 function onSearch(){clearTimeout(searchTimer);page.value=1;searchTimer=setTimeout(()=>load(false),300)}
 onMounted(async()=>{await load();if(route.query.edit){const item=customers.value.find(c=>c.id===route.query.edit);if(item)openEdit(item)}})
