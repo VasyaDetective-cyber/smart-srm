@@ -15,6 +15,13 @@ class DealStatus(str, PyEnum):
     won = "Won"
     lost = "Lost"
 
+
+class ActivityType(str, PyEnum):
+    call = "Call"
+    meeting = "Meeting"
+    email = "Email"
+    note = "Note"
+
 class User(Base):
     __tablename__ = "users"
 
