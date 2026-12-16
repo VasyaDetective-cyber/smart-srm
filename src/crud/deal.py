@@ -145,8 +145,8 @@ def update_deal(db: Session, db_deal: Deal, deal_in: DealUpdate, current_user: U
             deal_id=db_deal.id,
             created_by_id=current_user.id,
             activity_type=ActivityType.note,
-            title=f"Status changed: {old_status} → {new_status}",
-            description=f"{update_data.get('title', db_deal.title)}: {old_status} → {new_status}",
+            title=f"Status changed: {old_status} -> {new_status}",
+            description=f"{update_data.get('title', db_deal.title)}: {old_status} -> {new_status}",
         )
 
     for field, value in update_data.items():

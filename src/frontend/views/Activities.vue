@@ -132,7 +132,11 @@ const filteredDealOptions = computed(() => (filters.customer_id ? deals.value.fi
 
 async function load(showLoading = true) {
   const currentRequest = ++requestId
-  if (showLoading) loading.value = true
+  if (showLoading) {
+    loading.value = true
+    activities.value = []
+    hasMore.value = false
+  }
   error.value = ''
   try {
     const result = await activityService.list({ ...filters, skip: (page.value - 1) * 20, limit: 21 })
@@ -144,14 +148,18 @@ async function load(showLoading = true) {
     activities.value = result
     hasMore.value = result.length > 20
   } catch (e) {
-    if (currentRequest === requestId) error.value = e.message
+    if (currentRequest === requestId) {
+      activities.value = []
+      hasMore.value = false
+      error.value = e.message
+    }
   } finally {
     if (currentRequest === requestId) loading.value = false
   }
 }
 
 async function refresh() { page.value = 1; await load() }
-function onSearch() { clearTimeout(searchTimer); page.value = 1; searchTimer = setTimeout(() => load(false), 300) }
+function onSearch() { clearTimeout(searchTimer); page.value = 1; searchTimer = setTimeout(() => load(true), 300) }
 function onCustomerFilterChange() {
   if (filters.deal_id && !deals.value.some(deal => deal.id === filters.deal_id && (!filters.customer_id || deal.customer_id === filters.customer_id))) {
     filters.deal_id = ''
