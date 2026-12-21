@@ -7,7 +7,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from src.models.models import Activity, ActivityType, Customer, Deal, DealStatus, User
+from src.models.models import Activity, ActivityType, Customer, Deal, DealStageHistory, DealStatus, User
 from src.schemas.deal import DealCreate, DealUpdate
 
 
@@ -106,6 +106,8 @@ def create_deal(db: Session, deal_in: DealCreate, current_user: User) -> Deal:
     )
     try:
         db.add(db_deal)
+        db.flush()
+        db.add(DealStageHistory(deal_id=db_deal.id, status=DealStatus.new))
         db.commit()
         db.refresh(db_deal)
         return db_deal
@@ -132,6 +134,7 @@ def update_deal(db: Session, db_deal: Deal, deal_in: DealUpdate, current_user: U
             raise ValueError("Customer not found or access denied")
 
     status_activity = None
+    stage_history = None
     if "status" in update_data and update_data["status"] != db_deal.status:
         allowed = ALLOWED_STATUS_TRANSITIONS.get(db_deal.status, set())
         if update_data["status"] not in allowed:
@@ -148,12 +151,34 @@ def update_deal(db: Session, db_deal: Deal, deal_in: DealUpdate, current_user: U
             title=f"Status changed: {old_status} -> {new_status}",
             description=f"{update_data.get('title', db_deal.title)}: {old_status} -> {new_status}",
         )
+        now = datetime.now(timezone.utc)
+        current_history = db.execute(
+            select(DealStageHistory)
+            .where(DealStageHistory.deal_id == db_deal.id, DealStageHistory.left_at.is_(None))
+            .order_by(DealStageHistory.entered_at.desc())
+        ).scalars().first()
+        if current_history is None:
+            current_history = DealStageHistory(
+                deal_id=db_deal.id,
+                status=db_deal.status,
+                entered_at=db_deal.created_at,
+            )
+            db.add(current_history)
+            db.flush()
+        current_history.left_at = now
+        stage_history = DealStageHistory(
+            deal_id=db_deal.id,
+            status=update_data["status"],
+            entered_at=now,
+        )
 
     for field, value in update_data.items():
         setattr(db_deal, field, value)
 
     if status_activity is not None:
         db.add(status_activity)
+    if stage_history is not None:
+        db.add(stage_history)
 
     try:
         db.commit()

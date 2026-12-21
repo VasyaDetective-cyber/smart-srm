@@ -21,6 +21,7 @@ export default defineConfig({
       '/contacts': apiProxy,
       '/deals': apiProxy,
       '/activities': apiProxy,
+      '/dashboard': apiProxy,
       '/users': apiProxy,
     },
   },

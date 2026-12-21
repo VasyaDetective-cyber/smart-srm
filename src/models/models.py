@@ -113,6 +113,26 @@ class Deal(Base):
     customer = relationship("Customer", back_populates="deals")
     owner = relationship("User", back_populates="deals")
     activities = relationship("Activity", back_populates="deal")
+    stage_history = relationship("DealStageHistory", back_populates="deal", cascade="all, delete-orphan")
+
+
+class DealStageHistory(Base):
+    __tablename__ = "deal_stage_history"
+    __table_args__ = (
+        Index("ix_deal_stage_history_deal_id_entered_at", "deal_id", "entered_at"),
+        Index("ix_deal_stage_history_status", "status"),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    deal_id = Column(UUID(as_uuid=True), ForeignKey("deals.id", ondelete="CASCADE"), nullable=False)
+    status = Column(
+        Enum('New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost', name='deal_status'),
+        nullable=False,
+    )
+    entered_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    left_at = Column(DateTime(timezone=True), nullable=True)
+
+    deal = relationship("Deal", back_populates="stage_history")
 
 class Activity(Base):
     __tablename__ = "activities"
